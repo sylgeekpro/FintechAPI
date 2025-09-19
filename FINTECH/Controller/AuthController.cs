@@ -1,4 +1,5 @@
 ﻿using FINTECH.Data;
+using FINTECH.DTO;
 using FINTECH.Model;
 
 using Microsoft.AspNetCore.Mvc;
@@ -21,9 +22,9 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
-    public IActionResult Login([FromBody] User login)
+    public IActionResult Login([FromBody] LoginRequestDto login)
     {
-        var user = _context.Users.FirstOrDefault(u => u.Username == login.Username && u.Role == login.Role);
+        var user = _context.Users.FirstOrDefault(u => u.Username == login.Username && u.Role== login.Role);
         if (user == null) return Unauthorized("Invalid credentials");
 
         var token = GenerateJwtToken(user);

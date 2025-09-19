@@ -2,6 +2,8 @@
 {
     public class Account
     {
+        public readonly string AccountNumber ;
+
         public int Id { get; set; }
         public int UserId { get; set; }
         public string Currency { get; set; } = "USD";
