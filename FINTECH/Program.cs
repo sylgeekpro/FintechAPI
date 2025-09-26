@@ -1,9 +1,11 @@
 using FINTECH.Data;
-using FINTECH.Helper;
+
 using FINTECH.Model;
+using FINTECH.Service;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,8 +13,44 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorPages();
 builder.Services.AddControllers();
+builder.Services.AddSingleton<ITokenService, JwtTokenService>();
+
+// IHttpClientFactory
+builder.Services.AddHttpClient("FintechApi", client =>
+{
+client.BaseAddress = new Uri("https://localhost:7084"); // your API base URL
+});
 builder.Services.AddEndpointsApiExplorer(); // Required for Swagger
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "Fintech API", Version = "v1" });
+
+    // JWT Authentication in Swagger
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter 'Bearer' [space] and then your JWT token"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 // Configure SQLite connection
 builder.Services.AddDbContext<FintechDbContext>(options =>
@@ -67,21 +105,21 @@ using (var scope = app.Services.CreateScope())
             {
                 Username = "admin",
                 Email = "admin@fintech.com",
-                PasswordHash = PasswordHelper.HashPassword("Admin123!"),
+                Password = "Admin123!",
                 Role = "Admin"
             },
             new User
             {
                 Username = "contributor",
                 Email = "contrib@fintech.com",
-                PasswordHash = PasswordHelper.HashPassword("Contrib123!"),
+                Password = "Contrib123!",
                 Role = "Contributor"
             },
             new User
             {
                 Username = "reader",
                 Email = "reader@fintech.com",
-                PasswordHash = PasswordHelper.HashPassword("Reader123!"),
+                Password= "jnhjh",
                 Role = "Reader"
             }
         );
