@@ -1,0 +1,71 @@
+﻿@page
+@model UsersAdminModel
+@using Microsoft.AspNetCore.Authorization
+
+<h1>Admin: Manage Users</h1>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+<!-- Search -->
+<form method="post" asp-page-handler="Search" class="mb-3">
+    <input type="text" asp-for="SearchTerm" placeholder="Search by username" class="form-control" />
+    <button type="submit" class="btn btn-primary mt-2">Search</button>
+</form>
+
+<!-- Add new user -->
+<h2>Add New User</h2>
+<form method="post" asp-page-handler="Add">
+    <div class="mb-2">
+        <input type="text" asp-for="NewUser.Username" placeholder="Username" class="form-control" required />
+    </div>
+    <div class="mb-2">
+        <input type="text" asp-for="NewUser.Email" placeholder="Email" class="form-control" required />
+    </div>
+    <div class="mb-2">
+        <input type="password" asp-for="NewUser.Password" placeholder="Password" class="form-control" required />
+    </div>
+    <div class="mb-2">
+        <input type="text" asp-for="NewUser.Role" placeholder="Role (e.g., Admin, User)" class="form-control" required />
+    </div>
+    <button type="submit" class="btn btn-success">Add User</button>
+</form>
+
+<hr />
+
+<!-- Users table -->
+<h2>Existing Users</h2>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model.Users)
+        {
+            <tr>
+                <td>@user.Id</td>
+                <td>@user.Username</td>
+                <td>@user.Role</td>
+                <td>
+                    <form method="post" asp-page-handler="Delete">
+                        <input type="hidden" name="id" value="@user.Id" />
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
